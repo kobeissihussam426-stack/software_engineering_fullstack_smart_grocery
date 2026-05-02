@@ -1,0 +1,539 @@
+{
+  "info": {
+    "_postman_id": "smart-grocery-api-tests",
+    "name": "Smart Grocery API Tests",
+    "description": "Manual API test collection for the Smart Grocery backend. Run with the Smart Grocery Local environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Backend is running', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().success).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Register User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/auth/register",
+          "host": ["{{apiUrl}}"],
+          "path": ["auth", "register"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('User registered', function () { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('token', json.data.token);",
+              "pm.test('Token saved', function () { pm.expect(pm.environment.get('token')).to.not.be.empty; });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/auth/login",
+          "host": ["{{apiUrl}}"],
+          "path": ["auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('User logged in', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('token', json.data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Create Household",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Household\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/households",
+          "host": ["{{apiUrl}}"],
+          "path": ["households"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Household created', function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json().data;",
+              "pm.environment.set('householdId', data.householdId);",
+              "pm.environment.set('inviteCode', data.inviteCode);",
+              "pm.environment.set('listId', data.listId);",
+              "pm.test('Household/list variables saved', function () {",
+              "  pm.expect(data.householdId).to.not.be.empty;",
+              "  pm.expect(data.listId).to.not.be.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 List My Households",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{apiUrl}}/households",
+          "host": ["{{apiUrl}}"],
+          "path": ["households"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Households loaded', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.length).to.be.above(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Add Repeating Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Milk\",\n  \"quantityAmount\": \"2\",\n  \"quantityUnit\": \"bottles\",\n  \"category\": \"Dairy\",\n  \"brandPreference\": \"Any brand\",\n  \"notes\": \"Low fat if available\",\n  \"repeatInterval\": \"weekly\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/lists/{{listId}}/items",
+          "host": ["{{apiUrl}}"],
+          "path": ["lists", "{{listId}}", "items"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Repeating item added', function () { pm.response.to.have.status(201); });",
+              "const item = pm.response.json().data.item;",
+              "pm.environment.set('itemId', item.itemId);",
+              "pm.test('Item starts as needed', function () { pm.expect(item.status).to.eql('needed'); });",
+              "pm.test('Weekly recurrence saved', function () { pm.expect(item.repeatInterval).to.eql('weekly'); });",
+              "pm.test('Quantity normalized', function () { pm.expect(item.quantity).to.eql('2 bottles'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Add One-Time Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Birthday Candles\",\n  \"quantityAmount\": \"1\",\n  \"quantityUnit\": \"pack\",\n  \"category\": \"Other\",\n  \"brandPreference\": \"Any brand\",\n  \"notes\": \"One-time purchase\",\n  \"repeatInterval\": \"none\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/lists/{{listId}}/items",
+          "host": ["{{apiUrl}}"],
+          "path": ["lists", "{{listId}}", "items"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('One-time item added', function () { pm.response.to.have.status(201); });",
+              "const item = pm.response.json().data.item;",
+              "pm.environment.set('oneTimeItemId', item.itemId);",
+              "pm.test('One-time recurrence saved', function () { pm.expect(item.repeatInterval).to.eql('none'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 List Items",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{apiUrl}}/lists/{{listId}}/items",
+          "host": ["{{apiUrl}}"],
+          "path": ["lists", "{{listId}}", "items"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Items loaded', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.length).to.be.at.least(2);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Edit Repeating Item",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantityAmount\": \"3\",\n  \"quantityUnit\": \"bottles\",\n  \"notes\": \"Updated from Postman\",\n  \"repeatInterval\": \"weekly\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/items/{{itemId}}",
+          "host": ["{{apiUrl}}"],
+          "path": ["items", "{{itemId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Item edited', function () { pm.response.to.have.status(200); });",
+              "const item = pm.response.json().data.item;",
+              "pm.test('Edited quantity saved', function () { pm.expect(item.quantity).to.eql('3 bottles'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Mark Repeating Item Have It",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"picked\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/items/{{itemId}}/status",
+          "host": ["{{apiUrl}}"],
+          "path": ["items", "{{itemId}}", "status"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Repeating item marked Have it', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.item.status).to.eql('picked');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Mark One-Time Item Have It",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"picked\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/items/{{oneTimeItemId}}/status",
+          "host": ["{{apiUrl}}"],
+          "path": ["items", "{{oneTimeItemId}}", "status"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('One-time item marked Have it', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.item.status).to.eql('picked');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Finish Shopping",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{apiUrl}}/shopping-lists/{{listId}}/finish",
+          "host": ["{{apiUrl}}"],
+          "path": ["shopping-lists", "{{listId}}", "finish"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Shopping finished', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json().data;",
+              "pm.environment.set('newListId', data.listId);",
+              "pm.environment.set('listId', data.listId);",
+              "pm.test('Weekly item scheduled', function () { pm.expect(data.scheduledItems).to.eql(1); });",
+              "pm.test('Recurring items are not copied immediately', function () { pm.expect(data.copiedItems).to.eql(0); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 List New Items After Finish",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{apiUrl}}/lists/{{newListId}}/items",
+          "host": ["{{apiUrl}}"],
+          "path": ["lists", "{{newListId}}", "items"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('New list loaded', function () { pm.response.to.have.status(200); });",
+              "const items = pm.response.json().data;",
+              "pm.test('New list waits until recurrence due date', function () {",
+              "  pm.expect(items.length).to.eql(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Invalid Quantity Should Fail",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Quantity Item\",\n  \"quantityAmount\": \"abc\",\n  \"quantityUnit\": \"packs\",\n  \"category\": \"Other\"\n}"
+        },
+        "url": {
+          "raw": "{{apiUrl}}/lists/{{listId}}/items",
+          "host": ["{{apiUrl}}"],
+          "path": ["lists", "{{listId}}", "items"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Invalid quantity rejected', function () {",
+              "  pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup - Delete Household",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{apiUrl}}/households/{{householdId}}",
+          "host": ["{{apiUrl}}"],
+          "path": ["households", "{{householdId}}"]
+        },
+        "description": "Optional cleanup request. Deletes the test household and its related lists/items."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Household deleted', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# Build output and caches
+dist/
+build/
+coverage/
+.gradle/
+*/.gradle/
+.expo/
+.expo-shared/
+.metro-cache/
+.turbo/
+.cache/
+
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.apk
+*.aab
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.last-*.txt
+
+# Local backups
+*-backup-*/
+frontend-mobile-native-backup-*/

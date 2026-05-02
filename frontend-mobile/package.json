@@ -1,0 +1,9 @@
+{
+  "name": "smart-grocery-mobile-native",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "android": "gradlew.bat installDebug",
+    "build": "gradlew.bat assembleDebug"
+  }
+}

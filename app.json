@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "fb2a88e2-347a-4d35-aee6-1e7cabbf584c"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.hussamkobeissi.seproject",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.hussamkobeissi.seproject"
+    }
+  }
+}
